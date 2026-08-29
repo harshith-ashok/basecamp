@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+httpx
+sqlmodel
+aiosqlite
+greenlet
+pydantic-settings
+python-multipart
+lzstring
+langgraph
+langchain-mcp-adapters
+langchain-ollama
+mcp
+icalendar
+apscheduler
+pywebpush
+py-vapid

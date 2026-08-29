@@ -12,6 +12,17 @@ dist
 dist-ssr
 *.local
 
+# Environment / secrets
+.env
+
+commit-in-stages.sh
+
+# Backend (Python)
+backend/.venv
+backend/__pycache__
+backend/**/__pycache__
+backend/app.db
+
 .gitignore
 CLAUDE.md
 
@@ -25,3 +36,5 @@ CLAUDE.md
 *.njsproj
 *.sln
 *.sw?
+backend/uploads/*
+!backend/uploads/.gitkeep
