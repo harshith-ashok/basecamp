@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>vault :: explorer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+      :root {
+        --bg: #f2f1ec;
+        --bg-sidebar: #eae8e1;
+        --bg-card: #fcfbf8;
+        --bg-well: #efeee8;
+        --border: #d8d5ca;
+        --border-strong: #b9b5a6;
+        --text: #201f1a;
+        --text-dim: #6f6c60;
+        --text-faint: #a6a296;
+        --info: #2a5db0;
+        --info-bg: #e4ebf7;
+        --warn: #a8710f;
+        --warn-bg: #f5ebd6;
+        --error: #ae3b34;
+        --error-bg: #f6e2e0;
+        --ok: #2e7d4f;
+        --ok-bg: #e1efe4;
+        --radius: 3px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      button,
+      select,
+      input {
+        font-family: inherit;
+        font-size: inherit;
+      }
+      .app {
+        display: flex;
+        height: 100vh;
+      }
+      .sidebar {
+        width: 200px;
+        flex-shrink: 0;
+        background: var(--bg-sidebar);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+      }
+      .sidebar-head {
+        padding: 14px 12px 10px 14px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 700;
+      }
+      .sidebar-head .dim {
+        color: var(--text-faint);
+        font-weight: 400;
+      }
+      .nav {
+        padding: 10px 8px;
+        flex: 1;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 6px 8px;
+        margin-bottom: 2px;
+        border-radius: var(--radius);
+        color: var(--text-dim);
+      }
+      .nav-item .glyph {
+        width: 14px;
+        text-align: center;
+        color: var(--text-faint);
+      }
+      .nav-item.active {
+        background: var(--bg-card);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .nav-item.active .glyph {
+        color: var(--info);
+      }
+      .sidebar-foot {
+        padding: 10px 14px 14px;
+        border-top: 1px solid var(--border);
+        color: var(--text-faint);
+        font-size: 11px;
+      }
+
+      .main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 11px 20px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-card);
+        flex-wrap: wrap;
+      }
+      .prompt {
+        color: var(--ok);
+        font-weight: 600;
+      }
+      .prompt .path {
+        color: var(--info);
+      }
+      .prompt .caret {
+        display: inline-block;
+        width: 7px;
+        height: 14px;
+        background: var(--text);
+        margin-left: 2px;
+        vertical-align: -2px;
+        animation: blink 1.1s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      .spacer {
+        flex: 1;
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--text-dim);
+        font-size: 12px;
+      }
+      .field input[type="text"] {
+        background: var(--bg-well);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 4px 8px;
+        width: 160px;
+      }
+      .stat {
+        font-size: 11px;
+        color: var(--text-faint);
+      }
+      .stat b {
+        color: var(--text);
+      }
+
+      .body-split {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        min-height: 0;
+      }
+      .tree-pane {
+        border-right: 1px solid var(--border);
+        overflow-y: auto;
+        padding: 12px 8px;
+        background: var(--bg-card);
+      }
+      .preview-pane {
+        overflow-y: auto;
+        padding: 20px 26px;
+      }
+
+      details.folder {
+        margin-bottom: 2px;
+      }
+      details.folder > summary {
+        list-style: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 6px;
+        border-radius: var(--radius);
+        font-size: 12px;
+        color: var(--text);
+      }
+      details.folder > summary::-webkit-details-marker {
+        display: none;
+      }
+      details.folder > summary::before {
+        content: "▸";
+        color: var(--text-faint);
+        font-size: 10px;
+        width: 10px;
+      }
+      details.folder[open] > summary::before {
+        content: "▾";
+      }
+      details.folder > summary:hover {
+        background: var(--bg-well);
+      }
+      details.folder > summary .count {
+        margin-left: auto;
+        font-size: 10px;
+        color: var(--text-faint);
+      }
+      .folder-body {
+        margin-left: 16px;
+        border-left: 1px solid var(--border);
+        padding-left: 8px;
+      }
+
+      .file-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 4px 6px;
+        border-radius: var(--radius);
+        font-size: 12px;
+        color: var(--text-dim);
+        cursor: pointer;
+      }
+      .file-row:hover {
+        background: var(--bg-well);
+      }
+      .file-row.selected {
+        background: var(--info-bg);
+        color: var(--info);
+      }
+      .file-row .ext {
+        width: 12px;
+        text-align: center;
+        color: var(--text-faint);
+        flex-shrink: 0;
+      }
+      .file-row .fname {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .file-row .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .breadcrumb {
+        font-size: 11px;
+        color: var(--text-faint);
+        margin-bottom: 14px;
+      }
+      .breadcrumb b {
+        color: var(--text);
+      }
+
+      .note-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .note-head h1 {
+        font-size: 16px;
+        margin: 0;
+      }
+      .note-tags {
+        display: flex;
+        gap: 6px;
+      }
+      .note-tags .chip {
+        font-size: 10.5px;
+        padding: 2px 8px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+      .note-actions {
+        margin-left: auto;
+        display: flex;
+        gap: 8px;
+      }
+      .note-actions a {
+        font-size: 11px;
+        color: var(--info);
+        border: 1px solid var(--info);
+        border-radius: var(--radius);
+        padding: 4px 10px;
+        text-decoration: none;
+      }
+      .note-actions a:hover {
+        background: var(--info-bg);
+      }
+
+      .note-body {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px;
+        font-size: 12.5px;
+        color: var(--text);
+      }
+      .note-body h2 {
+        font-size: 13px;
+        margin: 18px 0 8px;
+      }
+      .note-body h2:first-child {
+        margin-top: 0;
+      }
+      .note-body p {
+        margin: 0 0 10px;
+        color: var(--text-dim);
+      }
+      .note-body code {
+        background: var(--bg-well);
+        padding: 1px 5px;
+        border-radius: 2px;
+        font-size: 11.5px;
+      }
+      .note-body ul {
+        margin: 0 0 10px;
+        padding-left: 18px;
+        color: var(--text-dim);
+      }
+      .note-body .frontmatter {
+        background: var(--bg-well);
+        border-radius: var(--radius);
+        padding: 10px 12px;
+        font-size: 11px;
+        color: var(--text-faint);
+        margin-bottom: 16px;
+      }
+      .note-body .frontmatter div {
+        display: flex;
+        gap: 8px;
+      }
+      .note-body .frontmatter .k {
+        color: var(--text-dim);
+        width: 70px;
+        flex-shrink: 0;
+      }
+
+      .empty-preview {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: var(--text-faint);
+        font-size: 12px;
+        text-align: center;
+        flex-direction: column;
+        gap: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="sidebar">
+        <div class="sidebar-head">vault<span class="dim">.dashboard</span></div>
+        <div class="nav">
+          <div class="nav-item"><span class="glyph">▣</span>dashboard</div>
+          <div class="nav-item active">
+            <span class="glyph">◫</span>vault explorer
+          </div>
+          <div class="nav-item"><span class="glyph">◱</span>eisenhower.md</div>
+          <div class="nav-item"><span class="glyph">✎</span>canvas</div>
+          <div class="nav-item"><span class="glyph">?</span>quiz ai</div>
+          <div class="nav-item"><span class="glyph">▤</span>dump space</div>
+          <div class="nav-item"><span class="glyph">▦</span>calendar.ics</div>
+          <div class="nav-item"><span class="glyph">◈</span>habits</div>
+          <div class="nav-item"><span class="glyph">⚙</span>settings</div>
+        </div>
+        <div class="sidebar-foot">vault: ~/Obsidian/College</div>
+      </div>
+
+      <div class="main">
+        <div class="topbar">
+          <div class="prompt">
+            harshith@vault<span class="path">:~/explorer</span>$<span
+              class="caret"
+            ></span>
+          </div>
+          <div class="field">
+            <span>⌕</span
+            ><input type="text" placeholder="filter files or tags..." />
+          </div>
+          <div class="spacer"></div>
+          <span class="stat"
+            ><b>41</b> notes · <b>63</b> attachments · <b>34</b> tagged</span
+          >
+        </div>
+
+        <div class="body-split">
+          <div class="tree-pane" id="tree"></div>
+          <div class="preview-pane" id="preview"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const subjectColors = {
+        dbms: "#3E7CB1",
+        os: "#B0473F",
+        ml: "#5C8A54",
+        cd: "#9B7BB5",
+      };
+
+      const vaultTree = {
+        name: "College",
+        type: "folder",
+        children: [
+          {
+            name: "_master.md",
+            type: "file",
+            ext: "md",
+            tags: ["dbms", "os", "ml", "cd"],
+            content: "masterNote",
+          },
+          {
+            name: "DBMS",
+            type: "folder",
+            children: [
+              {
+                name: "normalization.md",
+                type: "file",
+                ext: "md",
+                tags: ["dbms"],
+                content: "normalization",
+              },
+              {
+                name: "er_diagram.png",
+                type: "file",
+                ext: "img",
+                tags: ["dbms"],
+              },
+              {
+                name: "unit3_slides.pdf",
+                type: "file",
+                ext: "pdf",
+                tags: ["dbms"],
+              },
+            ],
+          },
+          {
+            name: "Operating Systems",
+            type: "folder",
+            children: [
+              {
+                name: "deadlocks.md",
+                type: "file",
+                ext: "md",
+                tags: ["os"],
+                content: "deadlocks",
+              },
+              {
+                name: "scheduling_algo.pdf",
+                type: "file",
+                ext: "pdf",
+                tags: ["os"],
+              },
+              {
+                name: "unit3_test_prep.md",
+                type: "file",
+                ext: "md",
+                tags: ["os"],
+                content: "testprep",
+              },
+            ],
+          },
+          {
+            name: "Machine Learning",
+            type: "folder",
+            children: [
+              {
+                name: "mini_project_proposal.md",
+                type: "file",
+                ext: "md",
+                tags: ["ml"],
+                content: "mlproposal",
+              },
+            ],
+          },
+          {
+            name: "Compiler Design",
+            type: "folder",
+            children: [
+              {
+                name: "lr_parsing.md",
+                type: "file",
+                ext: "md",
+                tags: ["cd"],
+                content: "lrparsing",
+              },
+            ],
+          },
+        ],
+      };
+
+      const noteContents = {
+        masterNote: {
+          fm: { tags: "dbms, os, ml, cd", updated: "2 days ago" },
+          html: "<h2>Course Index</h2><p>Central tag registry for this semester. Every note below is filed under one of the four course tags.</p><ul><li><code>#dbms</code> — Database Management Systems</li><li><code>#os</code> — Operating Systems</li><li><code>#ml</code> — Machine Learning</li><li><code>#cd</code> — Compiler Design</li></ul>",
+        },
+        normalization: {
+          fm: { tags: "dbms", updated: "yesterday" },
+          html: "<h2>Normal Forms</h2><p>1NF removes repeating groups. 2NF removes partial dependency on a composite key. 3NF removes transitive dependency. BCNF is a stricter version of 3NF for edge cases with overlapping candidate keys.</p>",
+        },
+        deadlocks: {
+          fm: { tags: "os", updated: "3 days ago" },
+          html: "<h2>Deadlock Conditions</h2><p>Four necessary conditions: mutual exclusion, hold and wait, no preemption, circular wait. Prevention strategies break at least one of these.</p>",
+        },
+        testprep: {
+          fm: { tags: "os", updated: "today" },
+          html: "<h2>Unit 3 — Test Prep</h2><p>Covers scheduling algorithms, deadlocks, and memory management. Focus areas flagged from last quiz: <code>Banker's Algorithm</code>, <code>page replacement</code>.</p>",
+        },
+        mlproposal: {
+          fm: { tags: "ml", updated: "9 days left" },
+          html: "<h2>Mini Project — Proposal Draft</h2><p>Topic under consideration: predicting attendance drop-off using a lightweight logistic regression baseline before trying anything heavier.</p>",
+        },
+        lrparsing: {
+          fm: { tags: "cd", updated: "ongoing" },
+          html: "<h2>LR Parsing</h2><p>Bottom-up parsing technique. Builds the parse tree from leaves to root, useful for a larger class of grammars than LL parsers.</p>",
+        },
+      };
+
+      const extGlyph = { md: "▤", img: "🖼", pdf: "📑" };
+
+      function buildTree(node, container) {
+        node.children.forEach((child) => {
+          if (child.type === "folder") {
+            const det = document.createElement("details");
+            det.className = "folder";
+            det.open = true;
+            const sum = document.createElement("summary");
+            sum.innerHTML = `${child.name} <span class="count">${child.children.length}</span>`;
+            det.appendChild(sum);
+            const body = document.createElement("div");
+            body.className = "folder-body";
+            det.appendChild(body);
+            container.appendChild(det);
+            buildTree(child, body);
+          } else {
+            const row = document.createElement("div");
+            row.className = "file-row";
+            const tagColor =
+              child.tags && child.tags.length
+                ? subjectColors[child.tags[0]]
+                : null;
+            row.innerHTML = `<span class="ext">${extGlyph[child.ext] || "·"}</span><span class="fname">${child.name}</span>${tagColor ? `<span class="dot" style="background:${tagColor}"></span>` : ""}`;
+            row.addEventListener("click", () => selectFile(child, row));
+            container.appendChild(row);
+          }
+        });
+      }
+
+      const preview = document.getElementById("preview");
+      function selectFile(file, row) {
+        document
+          .querySelectorAll(".file-row.selected")
+          .forEach((r) => r.classList.remove("selected"));
+        row.classList.add("selected");
+        if (file.ext !== "md" || !noteContents[file.content]) {
+          preview.innerHTML = `<div class="empty-preview"><div style="font-size:22px">${extGlyph[file.ext] || "·"}</div>${file.name} — preview not rendered here, opens in Obsidian</div>`;
+          return;
+        }
+        const data = noteContents[file.content];
+        const tagChips = data.fm.tags
+          .split(",")
+          .map((t) => t.trim())
+          .map((t) => {
+            const c = subjectColors[t] || "#6F6C60";
+            return `<span class="chip" style="border-color:${c};color:${c}">#${t}</span>`;
+          })
+          .join("");
+        preview.innerHTML = `
+      <div class="breadcrumb">College / <b>${file.name}</b></div>
+      <div class="note-head">
+        <h1>${file.name.replace(".md", "")}</h1>
+        <div class="note-tags">${tagChips}</div>
+        <div class="note-actions"><a href="#">Open in Obsidian</a></div>
+      </div>
+      <div class="note-body">
+        <div class="frontmatter">
+          <div><span class="k">tags</span>${data.fm.tags}</div>
+          <div><span class="k">updated</span>${data.fm.updated}</div>
+        </div>
+        ${data.html}
+      </div>`;
+      }
+
+      buildTree(vaultTree, document.getElementById("tree"));
+      preview.innerHTML = `<div class="empty-preview">select a note on the left to preview it here</div>`;
+    </script>
+  </body>
+</html>

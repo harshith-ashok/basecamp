@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>vault :: habits.log</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+      :root {
+        --bg: #f2f1ec;
+        --bg-sidebar: #eae8e1;
+        --bg-card: #fcfbf8;
+        --bg-well: #efeee8;
+        --border: #d8d5ca;
+        --border-strong: #b9b5a6;
+        --text: #201f1a;
+        --text-dim: #6f6c60;
+        --text-faint: #a6a296;
+        --info: #2a5db0;
+        --info-bg: #e4ebf7;
+        --warn: #a8710f;
+        --warn-bg: #f5ebd6;
+        --error: #ae3b34;
+        --error-bg: #f6e2e0;
+        --ok: #2e7d4f;
+        --ok-bg: #e1efe4;
+        --radius: 3px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      button,
+      select,
+      input {
+        font-family: inherit;
+        font-size: inherit;
+      }
+      .app {
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 200px;
+        flex-shrink: 0;
+        background: var(--bg-sidebar);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+      }
+      .sidebar-head {
+        padding: 14px 12px 10px 14px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 700;
+      }
+      .sidebar-head .dim {
+        color: var(--text-faint);
+        font-weight: 400;
+      }
+      .nav {
+        padding: 10px 8px;
+        flex: 1;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 6px 8px;
+        margin-bottom: 2px;
+        border-radius: var(--radius);
+        color: var(--text-dim);
+      }
+      .nav-item .glyph {
+        width: 14px;
+        text-align: center;
+        color: var(--text-faint);
+      }
+      .nav-item.active {
+        background: var(--bg-card);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .nav-item.active .glyph {
+        color: var(--info);
+      }
+      .sidebar-foot {
+        padding: 10px 14px 14px;
+        border-top: 1px solid var(--border);
+        color: var(--text-faint);
+        font-size: 11px;
+      }
+
+      .main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 11px 20px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-card);
+      }
+      .prompt {
+        color: var(--ok);
+        font-weight: 600;
+      }
+      .prompt .path {
+        color: var(--info);
+      }
+      .prompt .caret {
+        display: inline-block;
+        width: 7px;
+        height: 14px;
+        background: var(--text);
+        margin-left: 2px;
+        vertical-align: -2px;
+        animation: blink 1.1s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .content {
+        padding: 20px;
+      }
+      .page-head h1 {
+        font-size: 15px;
+        margin: 0 0 3px;
+      }
+      .page-head .sub {
+        color: var(--text-faint);
+        font-size: 11.5px;
+        margin-bottom: 16px;
+        display: block;
+      }
+
+      .section {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      .section h2 {
+        font-size: 12px;
+        margin: 0 0 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--text-dim);
+      }
+
+      .day-row {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 6px;
+      }
+      .hr-lbl {
+        width: 32px;
+        font-size: 9px;
+        color: var(--text-faint);
+        text-align: right;
+        padding-right: 4px;
+        flex-shrink: 0;
+      }
+      .hr-blk {
+        flex: 1;
+        height: 26px;
+        border-radius: 2px;
+        border: 1px solid var(--border);
+        background: var(--bg-well);
+      }
+      .hr-blk.now {
+        outline: 2px solid var(--info);
+        outline-offset: -2px;
+      }
+
+      .habit-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .habit-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        background: var(--bg-well);
+        border-radius: var(--radius);
+      }
+      .habit-row .name {
+        flex: 1;
+        font-size: 12px;
+      }
+      .habit-row .time {
+        font-size: 10.5px;
+        color: var(--text-faint);
+        width: 70px;
+      }
+      .habit-row .streak {
+        font-size: 10.5px;
+        padding: 2px 8px;
+        border-radius: 10px;
+        background: var(--ok-bg);
+        color: var(--ok);
+        font-weight: 600;
+      }
+      .habit-row .status {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 1.5px solid var(--border-strong);
+        flex-shrink: 0;
+      }
+      .habit-row .status.done {
+        background: var(--ok);
+        border-color: var(--ok);
+      }
+
+      .goal-grid {
+        display: grid;
+        grid-template-columns: 100px 1fr;
+        gap: 20px;
+      }
+      .goal-item h4 {
+        font-size: 11.5px;
+        margin: 0 0 6px;
+      }
+      .goal-item .streak-tag {
+        font-size: 10px;
+        color: var(--text-faint);
+        margin-bottom: 6px;
+      }
+      .heatmap {
+        display: grid;
+        grid-template-columns: repeat(26, 1fr);
+        gap: 3px;
+      }
+      .heatmap .cell {
+        aspect-ratio: 1;
+        border-radius: 2px;
+        background: var(--bg-well);
+      }
+      .month-lbls {
+        display: flex;
+        justify-content: space-between;
+        font-size: 9px;
+        color: var(--text-faint);
+        margin-top: 4px;
+      }
+      .heat-legend {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 10px;
+        font-size: 10px;
+        color: var(--text-faint);
+        justify-content: flex-end;
+      }
+      .heat-legend .cell {
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="sidebar">
+        <div class="sidebar-head">vault<span class="dim">.dashboard</span></div>
+        <div class="nav">
+          <a class="nav-item" href="study_dashboard.html"
+            ><span class="glyph">▣</span>dashboard</a
+          >
+          <a class="nav-item" href="eisenhower.html"
+            ><span class="glyph">◱</span>eisenhower.md</a
+          >
+          <a class="nav-item" href="canvas.html"
+            ><span class="glyph">✎</span>canvas</a
+          >
+          <a class="nav-item" href="quiz.html"
+            ><span class="glyph">?</span>quiz ai</a
+          >
+          <a class="nav-item" href="dump.html"
+            ><span class="glyph">▤</span>dump space</a
+          >
+          <a class="nav-item" href="calendar.html"
+            ><span class="glyph">▦</span>calendar.ics</a
+          >
+          <a class="nav-item active" href="habits.html"
+            ><span class="glyph">◈</span>habits</a
+          >
+          <a class="nav-item" href="settings.html"
+            ><span class="glyph">⚙</span>settings</a
+          >
+        </div>
+        <div class="sidebar-foot">vault: ~/Obsidian/College</div>
+      </div>
+
+      <div class="main">
+        <div class="topbar">
+          <div class="prompt">
+            harshith@vault<span class="path">:~/habits</span>$<span
+              class="caret"
+            ></span>
+          </div>
+        </div>
+
+        <div class="content">
+          <div class="page-head">
+            <h1>Habits</h1>
+            <span class="sub"
+              >time-based habits track against the clock — goal-based habits
+              track against a weekly target</span
+            >
+          </div>
+
+          <div class="section">
+            <h2>time-based — today</h2>
+            <div class="day-row" id="dayRow"></div>
+            <div class="habit-list">
+              <div class="habit-row">
+                <div class="status done"></div>
+                <div class="name">Prayer</div>
+                <div class="time">6:00 AM</div>
+                <div class="streak">🔥 22</div>
+              </div>
+              <div class="habit-row">
+                <div class="status done"></div>
+                <div class="name">Gym</div>
+                <div class="time">5:30 PM</div>
+                <div class="streak">🔥 9</div>
+              </div>
+              <div class="habit-row">
+                <div class="status"></div>
+                <div class="name">Prayer (evening)</div>
+                <div class="time">9:00 PM</div>
+                <div class="streak">🔥 22</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h2>goal-based — last 26 weeks</h2>
+            <div class="goal-grid">
+              <div class="goal-item">
+                <h4>LeetCode</h4>
+                <div class="streak-tag">4/wk target</div>
+              </div>
+              <div class="heatmap" id="hmLeet"></div>
+            </div>
+            <div class="goal-grid" style="margin-top: 14px">
+              <div class="goal-item">
+                <h4>Course modules</h4>
+                <div class="streak-tag">2/wk target</div>
+              </div>
+              <div class="heatmap" id="hmCourse"></div>
+            </div>
+            <div class="goal-grid" style="margin-top: 14px">
+              <div class="goal-item">
+                <h4>Project commits</h4>
+                <div class="streak-tag">no target</div>
+              </div>
+              <div class="heatmap" id="hmProject"></div>
+            </div>
+            <div class="heat-legend">
+              less
+              <div class="cell" style="background: #efeee8"></div>
+              <div class="cell" style="background: #cfe3d5"></div>
+              <div class="cell" style="background: #8fc2a0"></div>
+              <div class="cell" style="background: #2e7d4f"></div>
+              more
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const dayRow = document.getElementById("dayRow");
+      const nowHour = new Date().getHours();
+      for (let h = 0; h < 24; h += 2) {
+        const wrap = document.createElement("div");
+        wrap.style.flex = "1";
+        wrap.style.display = "flex";
+        wrap.style.flexDirection = "column";
+        wrap.style.gap = "2px";
+        const lbl = document.createElement("div");
+        lbl.className = "hr-lbl";
+        lbl.style.width = "auto";
+        lbl.style.textAlign = "center";
+        lbl.textContent = h;
+        const blk = document.createElement("div");
+        blk.className = "hr-blk";
+        if (h < nowHour) blk.style.background = "#E1EFE4";
+        if (h <= nowHour && nowHour < h + 2) blk.classList.add("now");
+        wrap.appendChild(blk);
+        wrap.appendChild(lbl);
+        dayRow.appendChild(wrap);
+      }
+
+      function fillHeatmap(id, density) {
+        const el = document.getElementById(id);
+        for (let i = 0; i < 182; i++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          const r = Math.random();
+          const c =
+            r > 1 - density * 0.3
+              ? "#2E7D4F"
+              : r > 1 - density * 0.55
+                ? "#8FC2A0"
+                : r > 1 - density * 0.8
+                  ? "#CFE3D5"
+                  : "#EFEEE8";
+          cell.style.background = c;
+          el.appendChild(cell);
+        }
+      }
+      fillHeatmap("hmLeet", 0.5);
+      fillHeatmap("hmCourse", 0.35);
+      fillHeatmap("hmProject", 0.65);
+    </script>
+  </body>
+</html>

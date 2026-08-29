@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>vault :: calendar.ics</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+      :root {
+        --bg: #f2f1ec;
+        --bg-sidebar: #eae8e1;
+        --bg-card: #fcfbf8;
+        --bg-well: #efeee8;
+        --border: #d8d5ca;
+        --border-strong: #b9b5a6;
+        --text: #201f1a;
+        --text-dim: #6f6c60;
+        --text-faint: #a6a296;
+        --info: #2a5db0;
+        --info-bg: #e4ebf7;
+        --warn: #a8710f;
+        --warn-bg: #f5ebd6;
+        --error: #ae3b34;
+        --error-bg: #f6e2e0;
+        --ok: #2e7d4f;
+        --ok-bg: #e1efe4;
+        --radius: 3px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      button,
+      select,
+      input {
+        font-family: inherit;
+        font-size: inherit;
+      }
+      .app {
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 200px;
+        flex-shrink: 0;
+        background: var(--bg-sidebar);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+      }
+      .sidebar-head {
+        padding: 14px 12px 10px 14px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 700;
+      }
+      .sidebar-head .dim {
+        color: var(--text-faint);
+        font-weight: 400;
+      }
+      .nav {
+        padding: 10px 8px;
+        flex: 1;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 6px 8px;
+        margin-bottom: 2px;
+        border-radius: var(--radius);
+        color: var(--text-dim);
+      }
+      .nav-item .glyph {
+        width: 14px;
+        text-align: center;
+        color: var(--text-faint);
+      }
+      .nav-item.active {
+        background: var(--bg-card);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .nav-item.active .glyph {
+        color: var(--info);
+      }
+      .sidebar-foot {
+        padding: 10px 14px 14px;
+        border-top: 1px solid var(--border);
+        color: var(--text-faint);
+        font-size: 11px;
+      }
+
+      .main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 11px 20px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-card);
+      }
+      .prompt {
+        color: var(--ok);
+        font-weight: 600;
+      }
+      .prompt .path {
+        color: var(--info);
+      }
+      .prompt .caret {
+        display: inline-block;
+        width: 7px;
+        height: 14px;
+        background: var(--text);
+        margin-left: 2px;
+        vertical-align: -2px;
+        animation: blink 1.1s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .content {
+        padding: 20px;
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+      .page-head {
+        grid-column: 1 / -1;
+      }
+      .page-head h1 {
+        font-size: 15px;
+        margin: 0 0 3px;
+      }
+      .page-head .sub {
+        color: var(--text-faint);
+        font-size: 11.5px;
+      }
+
+      .feed-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px;
+        margin-bottom: 16px;
+      }
+      .feed-card h3 {
+        font-size: 12px;
+        margin: 0 0 8px;
+      }
+      .feed-row {
+        display: flex;
+        gap: 8px;
+      }
+      .feed-row input {
+        flex: 1;
+        background: var(--bg-well);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 7px 9px;
+        color: var(--text-dim);
+      }
+      .feed-row button {
+        background: var(--text);
+        color: var(--bg-card);
+        border: none;
+        border-radius: var(--radius);
+        padding: 0 14px;
+        font-weight: 600;
+      }
+      .feed-hint {
+        font-size: 10.5px;
+        color: var(--text-faint);
+        margin-top: 8px;
+      }
+      .sync-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 10px;
+        font-size: 11px;
+        color: var(--ok);
+      }
+      .sync-status .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--ok);
+      }
+
+      .month {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px;
+      }
+      .month-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .month-head h3 {
+        font-size: 12px;
+        margin: 0;
+      }
+      .month-head .nav-arrows {
+        color: var(--text-faint);
+        font-size: 12px;
+        display: flex;
+        gap: 10px;
+      }
+      .cal-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+      }
+      .cal-grid .dow {
+        font-size: 9.5px;
+        text-align: center;
+        color: var(--text-faint);
+        padding-bottom: 4px;
+      }
+      .cal-grid .day {
+        aspect-ratio: 1;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        font-size: 10.5px;
+        padding: 3px;
+        position: relative;
+        color: var(--text-dim);
+      }
+      .cal-grid .day.empty {
+        border: none;
+      }
+      .cal-grid .day.today {
+        border-color: var(--info);
+        background: var(--info-bg);
+        color: var(--info);
+        font-weight: 600;
+      }
+      .cal-grid .day .dots {
+        position: absolute;
+        bottom: 3px;
+        left: 3px;
+        display: flex;
+        gap: 2px;
+      }
+      .cal-grid .day .dots span {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+      }
+
+      .upcoming {
+        margin-top: 16px;
+      }
+      .upcoming h3 {
+        font-size: 12px;
+        margin: 0 0 8px;
+      }
+      .ev {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 11.5px;
+      }
+      .ev:last-child {
+        border-bottom: none;
+      }
+      .ev .bar {
+        width: 3px;
+        height: 24px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+      .ev .t {
+        flex: 1;
+      }
+      .ev .when {
+        color: var(--text-faint);
+        font-size: 10.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="sidebar">
+        <div class="sidebar-head">vault<span class="dim">.dashboard</span></div>
+        <div class="nav">
+          <a class="nav-item" href="study_dashboard.html"
+            ><span class="glyph">▣</span>dashboard</a
+          >
+          <a class="nav-item" href="eisenhower.html"
+            ><span class="glyph">◱</span>eisenhower.md</a
+          >
+          <a class="nav-item" href="canvas.html"
+            ><span class="glyph">✎</span>canvas</a
+          >
+          <a class="nav-item" href="quiz.html"
+            ><span class="glyph">?</span>quiz ai</a
+          >
+          <a class="nav-item" href="dump.html"
+            ><span class="glyph">▤</span>dump space</a
+          >
+          <a class="nav-item active" href="calendar.html"
+            ><span class="glyph">▦</span>calendar.ics</a
+          >
+          <a class="nav-item" href="habits.html"
+            ><span class="glyph">◈</span>habits</a
+          >
+          <a class="nav-item" href="settings.html"
+            ><span class="glyph">⚙</span>settings</a
+          >
+        </div>
+        <div class="sidebar-foot">vault: ~/Obsidian/College</div>
+      </div>
+
+      <div class="main">
+        <div class="topbar">
+          <div class="prompt">
+            harshith@vault<span class="path">:~/calendar</span>$<span
+              class="caret"
+            ></span>
+          </div>
+        </div>
+
+        <div class="content">
+          <div class="page-head">
+            <h1>Calendar</h1>
+            <span class="sub"
+              >subscribe once in Google Calendar — every deadline the AI pulls
+              from your vault shows up automatically</span
+            >
+          </div>
+
+          <div>
+            <div class="feed-card">
+              <h3>subscribable feed</h3>
+              <div class="feed-row">
+                <input
+                  readonly
+                  value="https://vault.local:8420/cal/harshith-a1b2.ics"
+                />
+                <button id="copyBtn">Copy</button>
+              </div>
+              <div class="feed-hint">
+                Google Calendar → Other calendars → From URL → paste this.
+                Updates whenever the vault changes; no manual re-import.
+              </div>
+              <div class="sync-status">
+                <span class="dot"></span> last synced 4 min ago · 14 events
+              </div>
+            </div>
+
+            <div class="upcoming">
+              <h3>upcoming — synced</h3>
+              <div class="ev">
+                <span class="bar" style="background: #b0473f"></span
+                ><span class="t">OS Unit-3 test</span
+                ><span class="when">tomorrow, 10:00</span>
+              </div>
+              <div class="ev">
+                <span class="bar" style="background: #9b7bb5"></span
+                ><span class="t">Lab attendance form due</span
+                ><span class="when">today, 23:59</span>
+              </div>
+              <div class="ev">
+                <span class="bar" style="background: #3e7cb1"></span
+                ><span class="t">DBMS assignment 3 due</span
+                ><span class="when">Thu, 18:00</span>
+              </div>
+              <div class="ev">
+                <span class="bar" style="background: #5c8a54"></span
+                ><span class="t">ML mini-project proposal</span
+                ><span class="when">next Mon</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="month">
+            <div class="month-head">
+              <h3>August 2026</h3>
+              <span class="nav-arrows">‹ ›</span>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const grid = document.getElementById("calGrid");
+      ["S", "M", "T", "W", "T", "F", "S"].forEach((d) => {
+        const el = document.createElement("div");
+        el.className = "dow";
+        el.textContent = d;
+        grid.appendChild(el);
+      });
+      const firstDow = 6; // Aug 1 2026 is a Saturday
+      const daysInMonth = 31;
+      const todayDate = 29;
+      const eventDays = {
+        2: ["#3E7CB1"],
+        12: ["#5C8A54"],
+        20: ["#B0473F", "#9B7BB5"],
+        28: ["#9B7BB5"],
+        30: ["#B0473F"],
+      };
+      for (let i = 0; i < firstDow; i++) {
+        const e = document.createElement("div");
+        e.className = "day empty";
+        grid.appendChild(e);
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cell = document.createElement("div");
+        cell.className = "day" + (d === todayDate ? " today" : "");
+        cell.innerHTML = d;
+        if (eventDays[d]) {
+          const dots = document.createElement("div");
+          dots.className = "dots";
+          eventDays[d].forEach((c) => {
+            const s = document.createElement("span");
+            s.style.background = c;
+            dots.appendChild(s);
+          });
+          cell.appendChild(dots);
+        }
+        grid.appendChild(cell);
+      }
+
+      document.getElementById("copyBtn").addEventListener("click", function () {
+        const input = this.previousElementSibling;
+        navigator.clipboard?.writeText(input.value);
+        this.textContent = "Copied";
+        setTimeout(() => (this.textContent = "Copy"), 1200);
+      });
+    </script>
+  </body>
+</html>

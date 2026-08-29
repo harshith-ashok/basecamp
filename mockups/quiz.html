@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>vault :: quiz ai</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+      :root {
+        --bg: #f2f1ec;
+        --bg-sidebar: #eae8e1;
+        --bg-card: #fcfbf8;
+        --bg-well: #efeee8;
+        --border: #d8d5ca;
+        --border-strong: #b9b5a6;
+        --text: #201f1a;
+        --text-dim: #6f6c60;
+        --text-faint: #a6a296;
+        --info: #2a5db0;
+        --info-bg: #e4ebf7;
+        --warn: #a8710f;
+        --warn-bg: #f5ebd6;
+        --error: #ae3b34;
+        --error-bg: #f6e2e0;
+        --ok: #2e7d4f;
+        --ok-bg: #e1efe4;
+        --radius: 3px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      button,
+      select,
+      input,
+      textarea {
+        font-family: inherit;
+        font-size: inherit;
+      }
+      .app {
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 200px;
+        flex-shrink: 0;
+        background: var(--bg-sidebar);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+      }
+      .sidebar-head {
+        padding: 14px 12px 10px 14px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 700;
+      }
+      .sidebar-head .dim {
+        color: var(--text-faint);
+        font-weight: 400;
+      }
+      .nav {
+        padding: 10px 8px;
+        flex: 1;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 6px 8px;
+        margin-bottom: 2px;
+        border-radius: var(--radius);
+        color: var(--text-dim);
+      }
+      .nav-item .glyph {
+        width: 14px;
+        text-align: center;
+        color: var(--text-faint);
+      }
+      .nav-item.active {
+        background: var(--bg-card);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .nav-item.active .glyph {
+        color: var(--info);
+      }
+      .sidebar-foot {
+        padding: 10px 14px 14px;
+        border-top: 1px solid var(--border);
+        color: var(--text-faint);
+        font-size: 11px;
+      }
+
+      .main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 11px 20px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-card);
+      }
+      .prompt {
+        color: var(--ok);
+        font-weight: 600;
+      }
+      .prompt .path {
+        color: var(--info);
+      }
+      .prompt .caret {
+        display: inline-block;
+        width: 7px;
+        height: 14px;
+        background: var(--text);
+        margin-left: 2px;
+        vertical-align: -2px;
+        animation: blink 1.1s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .content {
+        padding: 20px;
+        max-width: 920px;
+      }
+      .page-head h1 {
+        font-size: 15px;
+        margin: 0 0 3px;
+      }
+      .page-head .sub {
+        color: var(--text-faint);
+        font-size: 11.5px;
+        margin-bottom: 16px;
+        display: block;
+      }
+
+      .paste-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px;
+        margin-bottom: 18px;
+      }
+      .paste-card textarea {
+        width: 100%;
+        height: 140px;
+        background: var(--bg-well);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 10px;
+        resize: vertical;
+      }
+      .paste-card textarea:focus {
+        outline: none;
+        border-color: var(--info);
+      }
+      .paste-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .analyze-btn {
+        background: var(--text);
+        color: var(--bg-card);
+        border: none;
+        border-radius: var(--radius);
+        padding: 7px 16px;
+        font-weight: 600;
+      }
+      .paste-hint {
+        color: var(--text-faint);
+        font-size: 11px;
+      }
+
+      .results-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .quiz-name {
+        background: var(--bg-well);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 5px 8px;
+        font-weight: 600;
+        width: 280px;
+      }
+      .score-tag {
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 10px;
+      }
+      .save-btn {
+        margin-left: auto;
+        background: var(--ok);
+        color: #fff;
+        border: none;
+        border-radius: var(--radius);
+        padding: 6px 14px;
+        font-weight: 600;
+      }
+
+      .qcard {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+      .qcard .qn {
+        font-size: 10.5px;
+        color: var(--text-faint);
+        margin-bottom: 4px;
+      }
+      .qcard .phrase {
+        font-size: 12.5px;
+        margin-bottom: 6px;
+      }
+      .qcard .phrase b {
+        background: var(--warn-bg);
+        color: var(--warn);
+        padding: 0 3px;
+        border-radius: 2px;
+      }
+      .qcard .answer {
+        font-size: 12px;
+        color: var(--ok);
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .qcard .answer::before {
+        content: "✓ ";
+      }
+      .qcard details summary {
+        cursor: pointer;
+        color: var(--info);
+        font-size: 11.5px;
+        list-style: none;
+      }
+      .qcard details summary::-webkit-details-marker {
+        display: none;
+      }
+      .qcard details summary::before {
+        content: "▸ explanation";
+      }
+      .qcard details[open] summary::before {
+        content: "▾ explanation";
+      }
+      .qcard details p {
+        margin: 6px 0 0;
+        color: var(--text-dim);
+        font-size: 11.5px;
+        padding: 8px;
+        background: var(--bg-well);
+        border-radius: var(--radius);
+      }
+
+      .empty {
+        color: var(--text-faint);
+        font-size: 12px;
+        text-align: center;
+        padding: 30px 0;
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--radius);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="sidebar">
+        <div class="sidebar-head">vault<span class="dim">.dashboard</span></div>
+        <div class="nav">
+          <a class="nav-item" href="study_dashboard.html"
+            ><span class="glyph">▣</span>dashboard</a
+          >
+          <a class="nav-item" href="eisenhower.html"
+            ><span class="glyph">◱</span>eisenhower.md</a
+          >
+          <a class="nav-item" href="canvas.html"
+            ><span class="glyph">✎</span>canvas</a
+          >
+          <a class="nav-item active" href="quiz.html"
+            ><span class="glyph">?</span>quiz ai</a
+          >
+          <a class="nav-item" href="dump.html"
+            ><span class="glyph">▤</span>dump space</a
+          >
+          <a class="nav-item" href="calendar.html"
+            ><span class="glyph">▦</span>calendar.ics</a
+          >
+          <a class="nav-item" href="habits.html"
+            ><span class="glyph">◈</span>habits</a
+          >
+          <a class="nav-item" href="settings.html"
+            ><span class="glyph">⚙</span>settings</a
+          >
+        </div>
+        <div class="sidebar-foot">vault: ~/Obsidian/College</div>
+      </div>
+
+      <div class="main">
+        <div class="topbar">
+          <div class="prompt">
+            harshith@vault<span class="path">:~/quiz</span>$<span
+              class="caret"
+            ></span>
+          </div>
+        </div>
+
+        <div class="content">
+          <div class="page-head">
+            <h1>Quiz AI</h1>
+            <span class="sub"
+              >paste a Google Form (or any question dump) — get phrase + answer
+              + explanation per question, auto-named and saved to the
+              vault</span
+            >
+          </div>
+
+          <div class="paste-card">
+            <textarea
+              id="pasteBox"
+              placeholder="Paste your quiz text here, e.g.:
+
+1. What is the time complexity of binary search?
+O(n)
+O(log n) *
+O(n^2)
+
+2. Which normal form removes transitive dependency?
+2NF
+3NF *
+BCNF"
+            ></textarea>
+            <div class="paste-actions">
+              <button class="analyze-btn" id="analyzeBtn">Analyze quiz</button>
+              <span class="paste-hint"
+                >Marks with * / (correct) / bold are read as the answer key if
+                present — otherwise AI infers it.</span
+              >
+            </div>
+          </div>
+
+          <div id="resultsWrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const pasteBox = document.getElementById("pasteBox");
+      const resultsWrap = document.getElementById("resultsWrap");
+
+      const sampleTopics = ["DBMS", "Operating Systems", "Data Structures"];
+
+      function fakeExplanation(q) {
+        return "This tests a core definition from the topic — re-check the relevant lecture note if this felt unfamiliar. Flagged for the low-confidence review queue.";
+      }
+
+      function parseQuiz(text) {
+        const blocks = text
+          .trim()
+          .split(/\n\s*\n/)
+          .filter(Boolean);
+        const questions = [];
+        blocks.forEach((block, i) => {
+          const lines = block
+            .split("\n")
+            .map((l) => l.trim())
+            .filter(Boolean);
+          if (!lines.length) return;
+          const qLine = lines[0].replace(/^\d+[\.\)]\s*/, "");
+          const options = lines.slice(1);
+          let answer = options.find((o) => /\*|\(correct\)/i.test(o));
+          answer = answer
+            ? answer.replace(/\*|\(correct\)/gi, "").trim()
+            : options[0] || "â€”";
+          const words = qLine.split(" ");
+          const phraseLen = Math.min(6, words.length);
+          const phrase =
+            words.slice(0, phraseLen).join(" ") +
+            (words.length > phraseLen ? " …" : "");
+          questions.push({ n: i + 1, phrase, full: qLine, answer });
+        });
+        return questions;
+      }
+
+      document.getElementById("analyzeBtn").addEventListener("click", () => {
+        const text = pasteBox.value;
+        if (!text.trim()) {
+          resultsWrap.innerHTML =
+            '<div class="empty">Paste some quiz text above, then hit Analyze.</div>';
+          return;
+        }
+        const qs = parseQuiz(text);
+        const topic =
+          sampleTopics[Math.floor(Math.random() * sampleTopics.length)];
+        const today = new Date().toISOString().slice(0, 10);
+        const autoName = `${topic.replace(/\s+/g, "-").toLowerCase()}-quiz-${today}`;
+
+        let html = `<div class="results-head">
+        <span class="score-tag tag" style="background:var(--info-bg);color:var(--info)">#${topic.toLowerCase().replace(/\s+/g, "")}</span>
+        <input class="quiz-name" value="${autoName}">
+        <button class="save-btn">Save to vault</button>
+      </div>`;
+
+        qs.forEach((q) => {
+          html += `<div class="qcard">
+        <div class="qn">Q${q.n}</div>
+        <div class="phrase">"<b>${q.phrase}</b>" — ${q.full}</div>
+        <div class="answer">${q.answer}</div>
+        <details><summary></summary><p>${fakeExplanation(q)}</p></details>
+      </div>`;
+        });
+
+        resultsWrap.innerHTML =
+          html ||
+          '<div class="empty">Could not detect questions — try separating each question and its options with a blank line.</div>';
+      });
+    </script>
+  </body>
+</html>
