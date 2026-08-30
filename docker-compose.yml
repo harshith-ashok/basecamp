@@ -1,0 +1,30 @@
+services:
+  basecamp:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # The vault and Ollama run on the host, not in a container — reached
+      # via host.docker.internal (see CLAUDE.md architecture principle #5).
+      # This intentionally overrides the 127.0.0.1-based URLs in .env,
+      # which stay correct for local (non-Docker) `uvicorn` dev.
+      VAULT_API_URL: https://host.docker.internal:27124
+      VAULT_API_KEY: ${VAULT_API_KEY}
+      OLLAMA_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:7b}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:example@example.com}
+      DATABASE_URL: sqlite+aiosqlite:////app/data/app.db
+    volumes:
+      - basecamp_db:/app/data
+      - basecamp_uploads:/app/uploads
+    extra_hosts:
+      # host-gateway makes host.docker.internal resolve on Linux too; on
+      # Docker Desktop for Mac it already does and this is a harmless no-op.
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  basecamp_db:
+  basecamp_uploads:
