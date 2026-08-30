@@ -1,0 +1,156 @@
+
+21CSE354T - FULL STACK WEB DEVELOPMENT- ONLINE QUIZ1
+ha4533@srmist.edu.in Switch account
+ 
+Draft saved
+Your email will be recorded when you submit this form
+* Indicates required question
+ANSWER ALL THE QUESTIONS
+Which declaration specifies that an HTML document uses HTML5?
+*
+1 point
+A. <html5>
+B. <doctype>
+C. <!DOCTYPE html>
+D. <html version="5">
+Which HTML element contains the visible content of a webpage?
+*
+1 point
+A. <head>
+B. <body>
+C. <title>
+D. <html>
+Which element is a block-level container commonly used to group HTML content?
+*
+1 point
+A. <span>
+B. <div>
+C. <inline>
+D. <sectiontext>
+Which CSS display value makes an element occupy the full available width and start on a new line?
+*
+1 point
+A. inline
+B. none
+C. block
+D. inline-block
+Which CSS property is used to change the type of bullets in an unordered list?
+*
+1 point
+A. bullet-style
+B. list-style-type
+C. list-type
+D. marker-style
+Which CSS property is used to create a smooth change between two style values?
+*
+1 point
+A. transform
+B. transition
+C. animation-name
+D. display
+Which CSS property is used to change the alignment of text?
+*
+1 point
+A. font-align
+B. text-position
+C. text-align
+D. align-text
+Which CSS property is used to rotate, scale, translate, or skew an element?
+*
+1 point
+A. transition
+B. transform
+C. animation
+D. position
+Which CSS feature provides a smooth change between two CSS property values?
+*
+1 point
+A. transform
+B. transition
+C. display
+D. position
+Which HTML element is used to create a drawing area that can be controlled using JavaScript?
+*
+1 point
+A. <draw>
+B. <graphics>
+C. <canvas>
+D. <paint>
+What is the primary purpose of JavaScript in web development?
+*
+1 point
+A. To define webpage structure
+B. To add styling only
+C. To create databases
+D. To add behavior and interactivity
+Which of the following correctly declares a constant in JavaScript?
+*
+1 point
+A. constant PI = 3.14;
+B. const PI = 3.14;
+C. constant PI := 3.14;
+D. fixed PI = 3.14;
+Which method displays a message in the browser's developer console?
+*
+1 point
+A. alert()
+B. prompt()
+C. console.log()
+D. document.message()
+Which statement is used to execute a block of code repeatedly for a specified number of iterations?
+*
+1 point
+A. if
+B. for
+C. switch
+D. function
+Which JavaScript data structure stores multiple values in an ordered collection?
+
+*
+1 point
+A. Object
+B. Array
+C. Function
+D. String
+Which keyword is used to define a function in JavaScript?
+*
+1 point
+A. method
+B. define
+C. function
+D. func
+What does DOM stand for?
+*
+1 point
+A. Document Object Model
+B. Data Object Management
+C. Document Oriented Method
+D. Dynamic Object Model
+Which React event is commonly used to detect changes in an input field?
+*
+1 point
+A. onClick
+B. onChange
+C. onSubmitClick
+D. onInputChangeEvent
+Which React concept represents a reusable piece of user interface?
+*
+1 point
+A. Element
+B. Component
+C. Attribute
+D. Event
+Which statement correctly describes a React element?
+*
+1 point
+A. It is always a JavaScript class
+B. It is a reusable UI definition
+C. It is a description of what should be rendered
+D. It is a database object
+A copy of your responses will be emailed to ha4533@srmist.edu.in.
+
+Page 3 of 3
+Never submit passwords through Google Forms.
+This form was created inside of SRM Institute of Science and Technology. - Contact form owner
+Does this form look suspicious? Report
+ Forms
